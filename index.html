@@ -3,376 +3,318 @@
 <head>
   <meta charset="UTF-8" />
   <title>Portfolio Rebalancing & Growth</title>
-  <!-- Tailwind CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body class="bg-slate-950 text-slate-50 min-h-screen">
-  <div class="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
 
-      <!-- PAGE HEADER -->
-      <header class="space-y-3">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+
+<body class="bg-slate-950 text-slate-50 min-h-screen">
+
+  <!-- MAIN WRAPPER -->
+  <div class="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+
+    <!-- PAGE CONTAINER -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-8">
+
+      <!-- HEADER -->
+      <header class="space-y-2 sm:space-y-3">
+        <h1 class="text-xl sm:text-3xl font-bold tracking-tight leading-tight">
           Portfolio Rebalancing & Growth Planner
         </h1>
-        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
-          Enter what you currently have (or plan to invest) into each bucket.  
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Enter what you currently have (or plan to invest) into each bucket.
           If you leave <span class="font-semibold text-emerald-300">Total Invested Target</span> blank,
-          the tool will either infer it from a single anchor (like VTI) or use the sum of all amounts.
+          the tool will infer it automatically.
         </p>
         <p class="text-[0.7rem] sm:text-xs text-slate-400">
-          Allocation plan: <span class="font-semibold text-emerald-300">CDs 35%</span>,
+          Allocation: <span class="font-semibold text-emerald-300">CDs 35%</span>,
           <span class="font-semibold text-emerald-300">VTI 30%</span>,
           <span class="font-semibold text-emerald-300">VXUS 20%</span>,
           <span class="font-semibold text-emerald-300">SCHD/VIG 15%</span>.
-          CD target is split into full <span class="font-semibold">$1,000 CDs</span> plus leftover in Money Market.
         </p>
       </header>
 
-      <!-- TOTAL + CALCULATE -->
-      <section class="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-sm p-4 sm:p-5 shadow-lg shadow-slate-950/40">
-        <div class="flex flex-wrap gap-3 items-end justify-between">
-          <label class="text-xs sm:text-sm">
-            <span class="block mb-1 font-medium text-slate-100">
-              Total Invested Target ($)
-            </span>
-            <input
-              id="totalInvested"
-              type="number"
-              step="0.01"
-              placeholder="(optional)"
-              class="w-40 sm:w-48 rounded-lg border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right text-sm
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
-            />
-            <span class="mt-1 block text-[0.65rem] text-slate-400">
-              Leave empty to let the page infer the total.
-            </span>
+      <!-- TOTAL INVESTED CARD -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-sm p-4 space-y-4 shadow-lg shadow-slate-950/40">
+
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+
+          <!-- TOTAL TARGET INPUT -->
+          <label class="flex flex-col gap-1 w-full sm:w-auto">
+            <span class="font-medium text-slate-100 text-sm sm:text-base">Total Invested Target ($)</span>
+            <input id="totalInvested" type="number" step="0.01" placeholder="(optional)"
+              class="rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 text-right text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/80" />
+            <span class="text-[0.65rem] text-slate-400">Leave empty to auto-calc</span>
           </label>
 
-          <button
-            id="calculateBtn"
-            class="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold
-                   text-slate-950 shadow-md shadow-emerald-500/30 hover:bg-emerald-400
-                   focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-900"
-          >
+          <!-- BUTTON -->
+          <button id="calculateBtn"
+            class="w-full sm:w-auto inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-md hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300">
             Recalculate Targets
           </button>
         </div>
       </section>
 
-      <!-- TABLE CARD -->
-      <section class="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-sm p-3 sm:p-4 lg:p-5 shadow-lg shadow-slate-950/40">
-        <div class="flex items-center justify-between gap-2 mb-3">
+      <!-- TABLE WRAPPER -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-sm p-3 sm:p-4 space-y-3 shadow-lg">
+
+        <div class="flex items-center justify-between">
           <h2 class="text-lg sm:text-xl font-semibold tracking-tight">Allocation & Rebalancing</h2>
-          <span class="text-[0.7rem] sm:text-xs text-slate-400">
-            Green = add more · Red = move/reduce
-          </span>
+          <span class="text-[0.65rem] sm:text-xs text-slate-400">Green = add · Red = remove</span>
         </div>
 
-        <div class="overflow-x-auto rounded-xl border border-slate-800/70 bg-slate-950/60">
+        <!-- RESPONSIVE TABLE -->
+        <div class="overflow-x-auto rounded-xl border border-slate-800/70 bg-slate-950/60 shadow-inner">
           <table class="min-w-full text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-950/90">
-                <th class="px-3 py-2 sm:px-4 sm:py-2.5 text-left font-semibold text-slate-100">Category</th>
-                <th class="px-3 py-2 sm:px-4 sm:py-2.5 text-right font-semibold text-slate-100">Allocation</th>
-                <th class="px-3 py-2 sm:px-4 sm:py-2.5 text-right font-semibold text-slate-100">Target Amount ($)</th>
-                <th class="px-3 py-2 sm:px-4 sm:py-2.5 text-right font-semibold text-slate-100">Current Amount ($)</th>
-                <th class="px-3 py-2 sm:px-4 sm:py-2.5 text-right font-semibold text-slate-100">
-                  Difference ($)
-                  <div class="text-[0.65rem] font-normal text-slate-300">
-                    (+ add / – remove)
-                  </div>
-                </th>
+                <th class="px-3 py-2 text-left">Category</th>
+                <th class="px-3 py-2 text-right">Allocation</th>
+                <th class="px-3 py-2 text-right">Target Amount</th>
+                <th class="px-3 py-2 text-right">Current Amount</th>
+                <th class="px-3 py-2 text-right">Difference</th>
               </tr>
             </thead>
+
             <tbody class="divide-y divide-slate-800/80">
+
               <tr class="bg-slate-900/60">
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">Total Invested</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right">100%</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="targetTotal">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="currentTotal">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="diffTotal">0.00</td>
+                <td class="px-3 py-2">Total Invested</td>
+                <td class="px-3 py-2 text-right">100%</td>
+                <td id="targetTotal" class="px-3 py-2 text-right">0.00</td>
+                <td id="currentTotal" class="px-3 py-2 text-right">0.00</td>
+                <td id="diffTotal" class="px-3 py-2 text-right">0.00</td>
+              </tr>
+
+              <!-- CDs TOTAL -->
+              <tr>
+                <td class="px-3 py-2">CD Target Amount</td>
+                <td class="px-3 py-2 text-right">35%</td>
+                <td id="targetCDTotal" class="px-3 py-2 text-right">0.00</td>
+                <td id="currentCDTotal" class="px-3 py-2 text-right">0.00</td>
+                <td id="diffCDTotal" class="px-3 py-2 text-right">0.00</td>
+              </tr>
+
+              <!-- INDIVIDUAL ASSET ROWS -->
+              <tr>
+                <td class="px-3 py-2">CDs ($1000 chunks)</td>
+                <td class="px-3 py-2 text-right">—</td>
+                <td id="targetCDs" class="px-3 py-2 text-right">0.00</td>
+                <td class="px-3 py-2"><input id="currentCDs" type="number" step="0.01"
+                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right" /></td>
+                <td id="diffCDs" class="px-3 py-2 text-right">0.00</td>
               </tr>
 
               <tr>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">CD Target Amount (CDs + Money Market)</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right">35%</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="targetCDTotal">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="currentCDTotal">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="diffCDTotal">0.00</td>
+                <td class="px-3 py-2">Money Market</td>
+                <td class="px-3 py-2 text-right">—</td>
+                <td id="targetMM" class="px-3 py-2 text-right">0.00</td>
+                <td class="px-3 py-2"><input id="currentMM" type="number" step="0.01"
+                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right" /></td>
+                <td id="diffMM" class="px-3 py-2 text-right">0.00</td>
               </tr>
 
               <tr>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">CDs (Full $1,000 CDs)</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right">—</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="targetCDs">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">
-                  <input
-                    id="currentCDs"
-                    type="number"
-                    step="0.01"
-                    value="0"
-                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right
-                           focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
-                  />
+                <td class="px-3 py-2">VTI</td>
+                <td class="px-3 py-2 text-right">30%</td>
+                <td id="targetVTI" class="px-3 py-2 text-right">0.00</td>
+                <td class="px-3 py-2">
+                  <input id="currentVTI" type="number" step="0.01"
+                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right" />
                 </td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="diffCDs">0.00</td>
+                <td id="diffVTI" class="px-3 py-2 text-right">0.00</td>
               </tr>
 
               <tr>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">Money Market (Leftover)</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right">—</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="targetMM">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">
-                  <input
-                    id="currentMM"
-                    type="number"
-                    step="0.01"
-                    value="0"
-                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right
-                           focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
-                  />
+                <td class="px-3 py-2">VXUS</td>
+                <td class="px-3 py-2 text-right">20%</td>
+                <td id="targetVXUS" class="px-3 py-2 text-right">0.00</td>
+                <td class="px-3 py-2">
+                  <input id="currentVXUS" type="number" step="0.01"
+                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right" />
                 </td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="diffMM">0.00</td>
+                <td id="diffVXUS" class="px-3 py-2 text-right">0.00</td>
               </tr>
 
               <tr>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">VTI</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right">30%</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="targetVTI">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">
-                  <input
-                    id="currentVTI"
-                    type="number"
-                    step="0.01"
-                    value="0"
-                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right
-                           focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
-                  />
+                <td class="px-3 py-2">SCHD/VIG</td>
+                <td class="px-3 py-2 text-right">15%</td>
+                <td id="targetSCHD" class="px-3 py-2 text-right">0.00</td>
+                <td class="px-3 py-2">
+                  <input id="currentSCHD" type="number" step="0.01"
+                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right" />
                 </td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="diffVTI">0.00</td>
+                <td id="diffSCHD" class="px-3 py-2 text-right">0.00</td>
               </tr>
 
-              <tr>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">VXUS</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right">20%</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="targetVXUS">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">
-                  <input
-                    id="currentVXUS"
-                    type="number"
-                    step="0.01"
-                    value="0"
-                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right
-                           focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
-                  />
-                </td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="diffVXUS">0.00</td>
-              </tr>
-
-              <tr>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">SCHD / VIG</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right">15%</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="targetSCHD">0.00</td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5">
-                  <input
-                    id="currentSCHD"
-                    type="number"
-                    step="0.01"
-                    value="0"
-                    class="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-right
-                           focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
-                  />
-                </td>
-                <td class="px-3 py-2 sm:px-4 sm:py-2.5 text-right" id="diffSCHD">0.00</td>
-              </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <!-- GRAPH SECTION -->
-      <section class="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-sm p-4 sm:p-5 shadow-lg shadow-slate-950/40 space-y-4">
-        <header class="flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-1">
-            <h2 class="text-lg sm:text-xl font-semibold tracking-tight">
-              Growth Projection by Asset (up to 20 years)
-            </h2>
-            <p class="text-[0.7rem] sm:text-xs text-slate-300 max-w-xl">
-              Each asset uses its own annual return. Monthly contributions follow your allocation
-              (CDs 35%, VTI 30%, VXUS 20%, SCHD/VIG 15%). CDs can have a cap; once reached, their
-              share of new contributions is redirected into the ETFs.
+            <!-- GRAPH PROJECTION -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900/70 backdrop-blur-sm p-4 space-y-4 shadow-lg">
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-semibold">Growth Projection (20 Years Max)</h2>
+            <p class="text-[0.7rem] sm:text-xs text-slate-300 max-w-lg">
+              Monthly contributions follow your allocations. CD cap auto-redirects overflow.
             </p>
           </div>
+
           <button
             id="useCurrentTotalForGraph"
-            class="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 shadow
-                   shadow-sky-500/30 hover:bg-sky-400 focus:outline-none focus:ring-2
-                   focus:ring-sky-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+            class="rounded-lg bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 shadow hover:bg-sky-400"
           >
-            Use current table amounts as starting balances
+            Use Current Table Balances
           </button>
-        </header>
+        </div>
 
-        <!-- STARTING BALANCES -->
-        <div class="grid gap-3 md:grid-cols-4 text-xs sm:text-sm">
-          <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">Starting CDs ($)</span>
+        <!-- STARTING BALANCES (2 per row on mobile) -->
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-4 text-xs sm:text-sm">
+
+          <label class="flex flex-col gap-1 col-span-2 md:col-span-1">
+            <span class="font-medium">Starting CDs ($)</span>
             <input
               id="graphStartCD"
               type="number"
               step="0.01"
               value="0"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
-            <span class="text-[0.65rem] text-slate-400">
-              Treated in $1,000 chunks. &lt; $1,000 counts as 0 CDs in the graph.
-            </span>
+            <span class="text-[0.65rem] text-slate-400">Uses $1000 increments</span>
           </label>
 
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">Starting VTI ($)</span>
+            <span class="font-medium">Starting VTI ($)</span>
             <input
               id="graphStartVTI"
               type="number"
               step="0.01"
               value="0"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
           </label>
 
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">Starting VXUS ($)</span>
+            <span class="font-medium">Starting VXUS ($)</span>
             <input
               id="graphStartVXUS"
               type="number"
               step="0.01"
               value="0"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
           </label>
 
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">Starting SCHD/VIG ($)</span>
+            <span class="font-medium">Starting SCHD/VIG ($)</span>
             <input
               id="graphStartSCHD"
               type="number"
               step="0.01"
               value="0"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
           </label>
         </div>
 
-        <!-- CONTRIBUTION + RETURNS (single row on desktop) -->
-        <div class="grid gap-3 md:grid-cols-5 text-xs sm:text-sm mt-2">
-          <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">Total Monthly Contribution ($)</span>
+        <!-- CONTRIBUTION + RETURNS (2 per row on mobile) -->
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-5 text-xs sm:text-sm">
+
+          <label class="flex flex-col gap-1 col-span-2 lg:col-span-1">
+            <span class="font-medium">Monthly Contribution ($)</span>
             <input
               id="graphMonthly"
               type="number"
               step="0.01"
               value="500"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
-            <span class="text-[0.65rem] text-slate-400">
-              Split: CDs 35%, VTI 30%, VXUS 20%, SCHD/VIG 15%.
-            </span>
+            <span class="text-[0.65rem] text-slate-400">Split by allocation %</span>
           </label>
 
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">CDs Annual Return (%)</span>
+            <span class="font-medium">CD Return (%)</span>
             <input
               id="graphReturnCD"
               type="number"
               step="0.1"
               value="4"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
           </label>
 
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">VTI Annual Return (%)</span>
+            <span class="font-medium">VTI Return (%)</span>
             <input
               id="graphReturnVTI"
               type="number"
               step="0.1"
               value="10"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
           </label>
 
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">VXUS Annual Return (%)</span>
+            <span class="font-medium">VXUS Return (%)</span>
             <input
               id="graphReturnVXUS"
               type="number"
               step="0.1"
               value="6.5"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
           </label>
 
           <label class="flex flex-col gap-1">
-            <span class="font-medium text-slate-100">SCHD/VIG Annual Return (%)</span>
+            <span class="font-medium">SCHD/VIG Return (%)</span>
             <input
               id="graphReturnSCHD"
               type="number"
               step="0.1"
               value="11"
-              class="rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                     focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
+              class="rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
             />
           </label>
         </div>
 
-        <!-- YEARS + CD CAP + BUTTON -->
-        <div class="flex flex-wrap items-end justify-between gap-4 mt-2 text-xs sm:text-sm">
-          <div class="flex flex-wrap gap-4">
-            <label class="flex flex-col gap-1">
-              <span class="font-medium text-slate-100">Years (1–20)</span>
-              <input
-                id="graphYears"
-                type="number"
-                min="1"
-                max="20"
-                value="10"
-                class="w-24 rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                       focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
-              />
-            </label>
+        <!-- YEARS + CAP + BUTTON (2 per row on mobile) -->
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:items-end sm:gap-4">
 
-            <label class="flex flex-col gap-1 max-w-xs">
-              <span class="font-medium text-slate-100">CD Cap ($, 0 = no cap)</span>
-              <input
-                id="graphCDCap"
-                type="number"
-                step="100"
-                value="50000"
-                class="w-32 sm:w-36 rounded-md border border-slate-700 bg-slate-950/70 px-2 py-1.5 text-right
-                       focus:outline-none focus:ring-2 focus:ring-emerald-400/80 focus:border-emerald-300"
-              />
-              <span class="text-[0.65rem] text-slate-400">
-                After hitting the cap, CD contributions are redirected equally into VTI, VXUS, SCHD/VIG.
-              </span>
-            </label>
-          </div>
+          <label class="flex flex-col gap-1">
+            <span class="font-medium">Years (1–20)</span>
+            <input
+              id="graphYears"
+              type="number"
+              min="1"
+              max="20"
+              value="10"
+              class="w-full rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
+            />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-medium">CD Cap ($)</span>
+            <input
+              id="graphCDCap"
+              type="number"
+              step="100"
+              value="50000"
+              class="w-full rounded-md border border-slate-700 bg-slate-950/70 px-3 py-2 text-right"
+            />
+            <span class="text-[0.65rem] text-slate-400">Overflow goes to ETFs</span>
+          </label>
 
           <button
             id="updateGraphBtn"
-            class="rounded-lg bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 shadow
-                   shadow-emerald-500/30 hover:bg-emerald-400 focus:outline-none focus:ring-2
-                   focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-slate-900"
+            class="col-span-2 sm:col-span-1 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow hover:bg-emerald-400 w-full"
           >
             Update Projection
           </button>
@@ -385,9 +327,7 @@
 
         <!-- SUMMARY -->
         <div class="text-xs sm:text-sm text-slate-200 space-y-2">
-          <p>
-            After <span id="graphYearsLabel" class="font-semibold">10</span> years:
-          </p>
+          <p>After <span id="graphYearsLabel" class="font-semibold">10</span> years:</p>
           <p>
             • Total contributed:
             <span id="graphInvested" class="font-semibold text-emerald-300">$0.00</span><br />
@@ -398,32 +338,32 @@
           </p>
 
           <div class="grid gap-3 sm:gap-4 md:grid-cols-4 mt-3">
-            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
-              <div class="font-semibold text-slate-100 mb-1">CDs</div>
-              <div>Invested: <span id="graphInvestedCD" class="font-mono">$0.00</span></div>
-              <div>Value: <span id="graphValueCD" class="font-mono">$0.00</span></div>
-              <div>Profit: <span id="graphProfitCD" class="font-mono">$0.00</span></div>
+            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+              <div class="font-semibold mb-1">CDs</div>
+              <div>Invested: <span id="graphInvestedCD"></span></div>
+              <div>Value: <span id="graphValueCD"></span></div>
+              <div>Profit: <span id="graphProfitCD"></span></div>
             </div>
 
-            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
-              <div class="font-semibold text-slate-100 mb-1">VTI</div>
-              <div>Invested: <span id="graphInvestedVTI" class="font-mono">$0.00</span></div>
-              <div>Value: <span id="graphValueVTI" class="font-mono">$0.00</span></div>
-              <div>Profit: <span id="graphProfitVTI" class="font-mono">$0.00</span></div>
+            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+              <div class="font-semibold mb-1">VTI</div>
+              <div>Invested: <span id="graphInvestedVTI"></span></div>
+              <div>Value: <span id="graphValueVTI"></span></div>
+              <div>Profit: <span id="graphProfitVTI"></span></div>
             </div>
 
-            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
-              <div class="font-semibold text-slate-100 mb-1">VXUS</div>
-              <div>Invested: <span id="graphInvestedVXUS" class="font-mono">$0.00</span></div>
-              <div>Value: <span id="graphValueVXUS" class="font-mono">$0.00</span></div>
-              <div>Profit: <span id="graphProfitVXUS" class="font-mono">$0.00</span></div>
+            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+              <div class="font-semibold mb-1">VXUS</div>
+              <div>Invested: <span id="graphInvestedVXUS"></span></div>
+              <div>Value: <span id="graphValueVXUS"></span></div>
+              <div>Profit: <span id="graphProfitVXUS"></span></div>
             </div>
 
-            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5">
-              <div class="font-semibold text-slate-100 mb-1">SCHD/VIG</div>
-              <div>Invested: <span id="graphInvestedSCHD" class="font-mono">$0.00</span></div>
-              <div>Value: <span id="graphValueSCHD" class="font-mono">$0.00</span></div>
-              <div>Profit: <span id="graphProfitSCHD" class="font-mono">$0.00</span></div>
+            <div class="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+              <div class="font-semibold mb-1">SCHD/VIG</div>
+              <div>Invested: <span id="graphInvestedSCHD"></span></div>
+              <div>Value: <span id="graphValueSCHD"></span></div>
+              <div>Profit: <span id="graphProfitSCHD"></span></div>
             </div>
           </div>
         </div>
@@ -434,5 +374,6 @@
 
   <!-- PAGE LOGIC -->
   <script type="module" src="./js/pages/index/index.js"></script>
+
 </body>
 </html>
